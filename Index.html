@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="A beautifully crafted Tic-Tac-Toe game — challenge a friend or test your skills against an AI opponent.">
+  <meta name="description" content="A beautifully crafted Tic-Tac-Toe game — challenge a friend or test your skills against an AI opponent with Classic and 3-Move Disappearing modes.">
   <title>Tic-Tac-Toe — Play Now</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✕</text></svg>">
   <link rel="stylesheet" href="Style.css">
@@ -16,10 +16,11 @@
     <div id="mode-screen" class="mode-screen">
       <div class="mode-card">
         <h2>Choose Your Battle</h2>
-        <p class="subtitle">Pick a game mode and jump in</p>
+        <p class="subtitle">Pick an opponent and game rules</p>
 
+        <!-- Primary Matchup Options -->
         <div class="mode-options">
-          <button id="btn-friend" class="mode-btn">
+          <button id="btn-pvp" class="mode-btn">
             <span class="mode-icon">👥</span>
             <div class="mode-btn-text">
               <span class="mode-btn-title">Player vs Player</span>
@@ -36,14 +37,28 @@
           </button>
         </div>
 
-        <!-- AI Difficulty Sub-selection -->
-        <div id="difficulty-section" class="difficulty-section hidden">
-          <h3>Difficulty</h3>
-          <div class="difficulty-options">
-            <button class="diff-btn active" data-diff="easy">Easy</button>
-            <button class="diff-btn" data-diff="hard">Unbeatable</button>
+        <!-- Match Configuration Panel (Rule Variant & Difficulty) -->
+        <div id="match-config-section" class="match-config-section hidden">
+          <!-- Game Rule Variant -->
+          <div class="config-group">
+            <h3>Game Rules</h3>
+            <div class="option-pills">
+              <button class="rule-btn active" data-rule="classic">⚡ Classic</button>
+              <button class="rule-btn" data-rule="disappearing">⏳ 3-Move Disappear</button>
+            </div>
+            <p id="rule-description" class="rule-hint">Classic Tic-Tac-Toe: align 3 marks in a row to win.</p>
           </div>
-          <button id="btn-start-game" class="start-btn">Start Match</button>
+
+          <!-- AI Difficulty (shown only when Player vs AI is selected) -->
+          <div id="difficulty-group" class="config-group hidden">
+            <h3>AI Difficulty</h3>
+            <div class="option-pills">
+              <button class="diff-btn active" data-diff="easy">Easy</button>
+              <button class="diff-btn" data-diff="hard">Unbeatable</button>
+            </div>
+          </div>
+
+          <button id="btn-start-match" class="start-btn">Start Match</button>
         </div>
       </div>
     </div>
@@ -51,20 +66,20 @@
     <!-- Active Game Board (Hidden initially) -->
     <div id="game-container" class="game-container hidden">
       <div class="game-info">
-        <span id="game-mode-badge" class="mode-badge">vs Friend</span>
+        <span id="game-mode-badge" class="mode-badge">👥 PvP · Classic</span>
         <div class="status" id="status">Turn: X</div>
       </div>
 
       <div class="boxes">
-        <button class="box" data-index="0"></button>
-        <button class="box" data-index="1"></button>
-        <button class="box" data-index="2"></button>
-        <button class="box" data-index="3"></button>
-        <button class="box" data-index="4"></button>
-        <button class="box" data-index="5"></button>
-        <button class="box" data-index="6"></button>
-        <button class="box" data-index="7"></button>
-        <button class="box" data-index="8"></button>
+        <button class="box" data-index="0" aria-label="Square 1"></button>
+        <button class="box" data-index="1" aria-label="Square 2"></button>
+        <button class="box" data-index="2" aria-label="Square 3"></button>
+        <button class="box" data-index="3" aria-label="Square 4"></button>
+        <button class="box" data-index="4" aria-label="Square 5"></button>
+        <button class="box" data-index="5" aria-label="Square 6"></button>
+        <button class="box" data-index="6" aria-label="Square 7"></button>
+        <button class="box" data-index="7" aria-label="Square 8"></button>
+        <button class="box" data-index="8" aria-label="Square 9"></button>
       </div>
 
       <div class="controls">

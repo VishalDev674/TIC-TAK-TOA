@@ -343,51 +343,74 @@ h1::after {
   font-weight: 400;
 }
 
-/* ── Difficulty Section ── */
-.difficulty-section {
-  margin-top: 2rem;
-  padding-top: 2rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
-  animation: fadeSlideUp 0.35s ease both;
+/* ── Match Configuration Section ── */
+.match-config-section {
+  margin-top: 1.8rem;
+  padding-top: 1.8rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+  animation: fadeSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.difficulty-section h3 {
+.config-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.config-group h3 {
   font-family: 'Space Grotesk', sans-serif;
-  font-size: 1rem;
+  font-size: 0.85rem;
   color: var(--text-secondary);
-  margin-bottom: 1rem;
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
-.difficulty-options {
+.option-pills {
   display: flex;
   justify-content: center;
-  gap: 12px;
-  margin-bottom: 1.6rem;
+  flex-wrap: wrap;
+  gap: 10px;
+  width: 100%;
 }
 
+.rule-btn,
 .diff-btn {
   background: var(--bg-cell);
-  border: 1.5px solid rgba(255, 255, 255, 0.06);
+  border: 1.5px solid rgba(255, 255, 255, 0.07);
   color: var(--text-secondary);
   font-family: 'Space Grotesk', sans-serif;
   font-weight: 600;
   font-size: 0.88rem;
-  padding: 10px 26px;
+  padding: 10px 22px;
   border-radius: var(--radius-full);
   cursor: pointer;
-  transition: all var(--transition-fast);
-  letter-spacing: 0.03em;
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast),
+    border-color var(--transition-fast),
+    box-shadow var(--transition-smooth),
+    transform var(--transition-fast);
+  letter-spacing: 0.02em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
 }
 
+.rule-btn:hover,
 .diff-btn:hover {
   background: var(--bg-cell-hover);
   color: var(--text-primary);
-  border-color: rgba(255, 255, 255, 0.12);
+  border-color: rgba(34, 211, 238, 0.3);
+  transform: translateY(-1px);
 }
 
+.rule-btn.active,
 .diff-btn.active {
   background: linear-gradient(135deg, var(--accent-cyan), var(--accent-violet));
   color: var(--bg-primary);
@@ -395,7 +418,19 @@ h1::after {
   border-color: transparent;
   box-shadow:
     0 4px 18px var(--glow-cyan),
-    0 0 0 1px rgba(34, 211, 238, 0.3);
+    0 0 0 1px rgba(34, 211, 238, 0.35);
+  transform: translateY(-1px);
+}
+
+.rule-hint {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-weight: 400;
+  line-height: 1.4;
+  max-width: 360px;
+  margin: 0 auto;
+  transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
 .start-btn {
@@ -415,13 +450,14 @@ h1::after {
   box-shadow: 0 6px 20px -4px var(--glow-cyan);
   position: relative;
   overflow: hidden;
+  margin-top: 0.5rem;
 }
 
 .start-btn::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), transparent);
   opacity: 0;
   transition: opacity var(--transition-fast);
 }
@@ -590,6 +626,45 @@ h1::after {
   text-shadow: 0 0 18px var(--glow-pink);
   border-color: rgba(244, 114, 182, 0.15);
   animation: popIn 0.18s var(--transition-bounce) both;
+}
+
+/* ── Fading Indicator (Oldest mark about to vanish on 4th move) ── */
+.box.fading {
+  animation: fadePulse 1.2s ease-in-out infinite !important;
+}
+
+@keyframes fadePulse {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(0.94);
+    filter: grayscale(40%);
+  }
+  50% {
+    opacity: 0.7;
+    transform: scale(1.02);
+    filter: grayscale(0%);
+  }
+}
+
+/* ── Vanish Animation (When mark is removed on 4th move) ── */
+.box.vanish {
+  animation: vanishOut 0.25s cubic-bezier(0.4, 0, 0.2, 1) forwards !important;
+}
+
+@keyframes vanishOut {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(1.2);
+    opacity: 0.3;
+    filter: blur(4px);
+  }
+  100% {
+    transform: scale(0);
+    opacity: 0;
+  }
 }
 
 .win-highlight {
