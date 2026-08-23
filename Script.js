@@ -17,6 +17,26 @@ const difficultyGroup = document.getElementById('difficulty-group');
 const diffBtns = document.querySelectorAll('.diff-btn');
 const btnStartMatch = document.getElementById('btn-start-match');
 
+// Scoreboard / Record Winnings DOM References
+const scoreLabelX = document.getElementById('score-label-x');
+const scoreValX = document.getElementById('score-val-x');
+const scoreValTies = document.getElementById('score-val-ties');
+const scoreLabelO = document.getElementById('score-label-o');
+const scoreValO = document.getElementById('score-val-o');
+
+const modalLabelX = document.getElementById('modal-label-x');
+const modalScoreX = document.getElementById('modal-score-x');
+const modalLabelO = document.getElementById('modal-label-o');
+const modalScoreO = document.getElementById('modal-score-o');
+
+// Win Modal DOM References
+const winModal = document.getElementById('win-modal');
+const winIcon = document.getElementById('win-icon');
+const winTitle = document.getElementById('win-title');
+const winSubtitle = document.getElementById('win-subtitle');
+const btnWinPlayAgain = document.getElementById('btn-win-play-again');
+const btnWinBack = document.getElementById('btn-win-back');
+
 // ── Win Conditions ──
 const winConditions = [
   [0, 1, 2], [3, 4, 5], [6, 7, 8], // Rows
@@ -38,8 +58,16 @@ let matchType = "pvp";           // "pvp" | "ai"
 let ruleVariant = "classic";     // "classic" | "disappearing"
 let aiDifficulty = "easy";       // "easy" | "hard"
 
+// Record Winnings
+let scores = {
+  x: 0,
+  o: 0,
+  ties: 0
+};
+
 let aiThinking = false;
 let aiTimeout = null;
+let modalTimeout = null;
 
 // Move queues for 3-Move Disappearing Mode
 let xMoves = [];
@@ -73,17 +101,29 @@ function init() {
   });
 
   // Start & Navigation buttons
-  btnStartMatch.addEventListener('click', startGame);
+  btnStartMatch.addEventListener('click', () => {
+    resetScores();
+    startGame();
+  });
+
   changeModeBtn.addEventListener('click', goBackToMenu);
   resetBtn.addEventListener('click', resetGame);
+
+  // Win Modal Action Buttons
+  btnWinPlayAgain.addEventListener('click', () => {
+    hideWinModal();
+    resetGame();
+  });
+
+  btnWinBack.addEventListener('click', () => {
+    hideWinModal();
+    goBackToMenu();
+  });
 
   // Board square clicks
   boxes.forEach(box => {
     box.addEventListener('click', handleBoxClick);
   });
-
-  // Initial animation
-  modeScreen.classList.add('fade-in');
 }
 
 // ── Mode Selection UI Logic ──
@@ -105,9 +145,40 @@ function selectMatchType(type) {
   matchConfigSection.classList.remove('hidden');
 }
 
+// ── Scoreboard / Record Winnings Logic ──
+
+function resetScores() {
+  scores = { x: 0, o: 0, ties: 0 };
+  updateScoreDisplay();
+}
+
+function updateScoreDisplay() {
+  if (matchType === "ai") {
+    scoreLabelX.textContent = "You (X)";
+    scoreLabelO.textContent = "AI (O)";
+    modalLabelX.textContent = "You (X)";
+    modalLabelO.textContent = "AI (O)";
+  } else {
+    scoreLabelX.textContent = "Player X";
+    scoreLabelO.textContent = "Player O";
+    modalLabelX.textContent = "Player X";
+    modalLabelO.textContent = "Player O";
+  }
+
+  scoreValX.textContent = scores.x;
+  scoreValTies.textContent = scores.ties;
+  scoreValO.textContent = scores.o;
+
+  modalScoreX.textContent = scores.x;
+  modalScoreO.textContent = scores.o;
+}
+
 // ── Game Flow ──
 
 function startGame() {
+  hideWinModal();
+  updateScoreDisplay();
+
   // Format badge text
   const isDisappearing = ruleVariant === "disappearing";
   const ruleLabel = isDisappearing ? "3-Move Disappear" : "Classic";
@@ -122,7 +193,7 @@ function startGame() {
 
   // Switch screens
   modeScreen.classList.add('hidden');
-  modeScreen.classList.remove('fade-in');
+  modeScreen.classList.remove('intro-active', 'fade-in');
   gameContainer.classList.remove('hidden');
   gameContainer.classList.add('fade-in');
 
@@ -130,25 +201,37 @@ function startGame() {
 }
 
 function goBackToMenu() {
+  hideWinModal();
+
   if (aiTimeout) {
     clearTimeout(aiTimeout);
     aiTimeout = null;
+  }
+  if (modalTimeout) {
+    clearTimeout(modalTimeout);
+    modalTimeout = null;
   }
 
   running = false;
   aiThinking = false;
 
-  // Switch screens back to menu
+  // Switch screens back to menu with clean fade
   gameContainer.classList.add('hidden');
   gameContainer.classList.remove('fade-in');
-  modeScreen.classList.remove('hidden');
+  modeScreen.classList.remove('hidden', 'intro-active');
   modeScreen.classList.add('fade-in');
 }
 
 function resetGame() {
+  hideWinModal();
+
   if (aiTimeout) {
     clearTimeout(aiTimeout);
     aiTimeout = null;
+  }
+  if (modalTimeout) {
+    clearTimeout(modalTimeout);
+    modalTimeout = null;
   }
 
   currentPlayer = "X";
@@ -164,6 +247,20 @@ function resetGame() {
   });
 
   updateStatusText();
+}
+
+// ── Win / Outcome Modal ──
+
+function showWinModal(title, subtitle, icon) {
+  winTitle.textContent = title;
+  winSubtitle.textContent = subtitle;
+  winIcon.textContent = icon;
+  updateScoreDisplay();
+  winModal.classList.remove('hidden');
+}
+
+function hideWinModal() {
+  winModal.classList.add('hidden');
 }
 
 // ── Gameplay ──
@@ -266,15 +363,50 @@ function checkForEnd() {
       running = false;
       aiThinking = false;
 
-      if (matchType === "ai") {
-        statusText.textContent = currentPlayer === "X" ? "🎉 Victory! You Win!" : "🤖 AI Prevails!";
+      // Update record winnings
+      if (currentPlayer === "X") {
+        scores.x++;
       } else {
+        scores.o++;
+      }
+      updateScoreDisplay();
+
+      let icon = "🎉";
+      let title = "";
+      let subtitle = "";
+
+      if (matchType === "ai") {
+        if (currentPlayer === "X") {
+          icon = "🏆";
+          title = "Victory! You Win!";
+          subtitle = aiDifficulty === "hard" 
+            ? "Impressive! You conquered the unbeatable AI." 
+            : "Great match! You took down the AI.";
+          statusText.textContent = "🎉 Victory! You Win!";
+        } else {
+          icon = "🤖";
+          title = "AI Prevails!";
+          subtitle = "The machine calculated its victory. Ready for a rematch?";
+          statusText.textContent = "🤖 AI Prevails!";
+        }
+      } else {
+        icon = "🎉";
+        title = `Player ${currentPlayer} Wins!`;
+        subtitle = ruleVariant === "disappearing"
+          ? "Mastered the 3-Move Disappearing board!"
+          : "Three in a row — victory claimed!";
         statusText.textContent = `🎉 Player ${currentPlayer} Wins!`;
       }
 
       boxes[a].classList.add('win-highlight');
       boxes[b].classList.add('win-highlight');
       boxes[c].classList.add('win-highlight');
+
+      // Pop out the Win Panel in the center
+      modalTimeout = setTimeout(() => {
+        showWinModal(title, subtitle, icon);
+      }, 350);
+
       return true;
     }
   }
@@ -283,7 +415,19 @@ function checkForEnd() {
   if (ruleVariant === "classic" && !board.includes("")) {
     running = false;
     aiThinking = false;
+    scores.ties++;
+    updateScoreDisplay();
+
     statusText.textContent = "🤝 It's a Tie!";
+
+    const icon = "🤝";
+    const title = "It's a Tie!";
+    const subtitle = "A perfectly matched standoff. Try again!";
+
+    modalTimeout = setTimeout(() => {
+      showWinModal(title, subtitle, icon);
+    }, 350);
+
     return true;
   }
 

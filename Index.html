@@ -10,10 +10,9 @@
 </head>
 <body>
   <main>
-    <h1>Tic-Tac-Toe</h1>
-
     <!-- Mode Selection Screen -->
-    <div id="mode-screen" class="mode-screen">
+    <div id="mode-screen" class="mode-screen intro-active">
+      <h1 id="main-title">Tic-Tac-Toe</h1>
       <div class="mode-card">
         <h2>Choose Your Battle</h2>
         <p class="subtitle">Pick an opponent and game rules</p>
@@ -65,9 +64,26 @@
 
     <!-- Active Game Board (Hidden initially) -->
     <div id="game-container" class="game-container hidden">
+      <!-- Header Bar / Badge & Status -->
       <div class="game-info">
         <span id="game-mode-badge" class="mode-badge">👥 PvP · Classic</span>
         <div class="status" id="status">Turn: X</div>
+      </div>
+
+      <!-- Record Winnings / Scoreboard -->
+      <div class="scoreboard">
+        <div class="score-card player-x">
+          <span id="score-label-x" class="score-label">Player X</span>
+          <span id="score-val-x" class="score-value">0</span>
+        </div>
+        <div class="score-card ties">
+          <span class="score-label">Draws</span>
+          <span id="score-val-ties" class="score-value">0</span>
+        </div>
+        <div class="score-card player-o">
+          <span id="score-label-o" class="score-label">Player O</span>
+          <span id="score-val-o" class="score-value">0</span>
+        </div>
       </div>
 
       <div class="boxes">
@@ -85,6 +101,37 @@
       <div class="controls">
         <button id="reset" class="reset-btn">New Round</button>
         <button id="change-mode" class="change-mode-btn">Change Mode</button>
+      </div>
+    </div>
+
+    <!-- Win / Outcome Pop-out Modal Overlay -->
+    <div id="win-modal" class="win-modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="win-title">
+      <div class="win-modal-card">
+        <div id="win-icon" class="win-modal-icon">🏆</div>
+        <h2 id="win-title" class="win-modal-title">Player X Wins!</h2>
+        <p id="win-subtitle" class="win-modal-subtitle">Three marks in a row!</p>
+
+        <!-- Record Winnings in Modal -->
+        <div class="modal-record-winnings">
+          <div class="modal-record-item">
+            <span id="modal-label-x" class="modal-record-label">Player X</span>
+            <span id="modal-score-x" class="modal-record-score x">0</span>
+          </div>
+          <div class="modal-record-divider">VS</div>
+          <div class="modal-record-item">
+            <span id="modal-label-o" class="modal-record-label">Player O</span>
+            <span id="modal-score-o" class="modal-record-score o">0</span>
+          </div>
+        </div>
+
+        <div class="win-modal-actions">
+          <button id="btn-win-play-again" class="win-action-btn primary-btn">
+            <span>🔄 Play Again</span>
+          </button>
+          <button id="btn-win-back" class="win-action-btn back-btn">
+            <span>🏠 Back to Menu</span>
+          </button>
+        </div>
       </div>
     </div>
   </main>
