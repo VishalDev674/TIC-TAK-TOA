@@ -46,7 +46,7 @@ const winConditions = [
 
 const RULE_HINTS = {
   classic: "Classic Tic-Tac-Toe: align 3 marks in a row to win.",
-  disappearing: "Max 3 marks per player: placing your 4th mark removes your oldest mark!"
+  disappearing: "3-Moves Play: max 3 marks per player — placing your 4th removes your oldest mark!"
 };
 
 // ── Game State ──
@@ -181,7 +181,7 @@ function startGame() {
 
   // Format badge text
   const isDisappearing = ruleVariant === "disappearing";
-  const ruleLabel = isDisappearing ? "3-Move Disappear" : "Classic";
+  const ruleLabel = isDisappearing ? "3-Moves Play" : "Classic";
   const icon = isDisappearing ? "⏳" : (matchType === "pvp" ? "👥" : "🤖");
 
   if (matchType === "pvp") {
@@ -393,7 +393,7 @@ function checkForEnd() {
         icon = "🎉";
         title = `Player ${currentPlayer} Wins!`;
         subtitle = ruleVariant === "disappearing"
-          ? "Mastered the 3-Move Disappearing board!"
+          ? "Mastered the 3-Moves Play board!"
           : "Three in a row — victory claimed!";
         statusText.textContent = `🎉 Player ${currentPlayer} Wins!`;
       }
